@@ -1,0 +1,136 @@
+# Docker Compose for CPU-only systems (no NVIDIA GPU)
+
+services:
+  # Ollama LLM service (CPU mode)
+  ollama:
+    image: ollama/ollama:latest
+    container_name: mvp-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 30s
+      retries: 10
+      start_period: 30s
+
+  # Ollama model puller (downloads Qwen2.5-Coder 3B)
+  ollama-pull:
+    image: ollama/ollama:latest
+    container_name: mvp-ollama-pull
+    depends_on:
+      ollama:
+        condition: service_healthy
+    entrypoint: ["ollama", "pull", "qwen2.5-coder:3b"]
+    environment:
+      - OLLAMA_HOST=http://ollama:11434
+    restart: "no"
+
+  # GitHub MCP Server (built locally)
+  mcp-github:
+    build:
+      context: ./mcp_servers
+      dockerfile: Dockerfile.github
+    container_name: mvp-mcp-github
+    ports:
+      - "8001:8000"
+    environment:
+      - GITHUB_TOKEN=${GITHUB_TOKEN}
+      - PORT=8000
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+  # Jira MCP Server (built locally)
+  mcp-jira:
+    build:
+      context: ./mcp_servers
+      dockerfile: Dockerfile.jira
+    container_name: mvp-mcp-jira
+    ports:
+      - "8002:8000"
+    environment:
+      - JIRA_URL=${JIRA_URL}
+      - JIRA_USERNAME=${JIRA_EMAIL}
+      - JIRA_EMAIL=${JIRA_EMAIL}
+      - JIRA_API_TOKEN=${JIRA_API_TOKEN}
+      - PORT=8000
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+  # Main orchestrator UI
+  orchestrator:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: mvp-orchestrator
+    ports:
+      - "8501:8501"
+    environment:
+      # Ollama
+      - OLLAMA_URL=http://ollama:11434
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-llama3.2}
+      # MCP Server URLs (internal docker network)
+      - MCP_GITHUB_URL=http://mcp-github:8000
+      - MCP_JIRA_URL=http://mcp-jira:8000
+      # GitHub credentials (for fallback)
+      - GITHUB_TOKEN=${GITHUB_TOKEN:-}
+      - GITHUB_OWNER=${GITHUB_OWNER:-}
+      - GITHUB_REPO=${GITHUB_REPO:-}
+      # Jira credentials (for fallback)
+      - JIRA_URL=${JIRA_URL:-}
+      - JIRA_EMAIL=${JIRA_EMAIL:-}
+      - JIRA_API_TOKEN=${JIRA_API_TOKEN:-}
+      - JIRA_PROJECT_KEY=${JIRA_PROJECT_KEY:-DEMO}
+    volumes:
+      - ./docs:/app/docs
+      - ./state:/app/state
+      - ./demo_app:/app/demo_app
+    depends_on:
+      ollama:
+        condition: service_healthy
+      ollama-pull:
+        condition: service_completed_successfully
+
+  # Demo app backend
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: mvp-backend
+    ports:
+      - "5000:5000"
+    volumes:
+      - backend_data:/app/data
+
+  # Demo app frontend
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: mvp-frontend
+    ports:
+      - "8502:8502"
+    environment:
+      - API_URL=http://backend:5000
+    depends_on:
+      - backend
+
+volumes:
+  ollama_data:
+  backend_data:
+
+networks:
+  default:
+    name: mvp-agents-network

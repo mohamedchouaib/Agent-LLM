@@ -1,0 +1,25 @@
+[project]
+name = "mvp-agents"
+version = "0.1.0"
+description = "Multi-agent project system with Streamlit UI"
+requires-python = ">=3.10"
+dependencies = [
+    "streamlit>=1.28.0",
+    "flask>=3.0.0",
+    "httpx>=0.25.0",
+    "pydantic>=2.5.0",
+    "pyyaml>=6.0",
+    "python-dotenv>=1.0.0",
+    "pytest>=7.4.0",
+    "rich>=13.0.0",
+    "langchain>=0.3.0",
+    "langchain-ollama>=0.2.0",
+    "langchain-core>=0.3.0",
+]
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]

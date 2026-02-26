@@ -1,0 +1,12 @@
+{
+  "project_name": "default",
+  "jira_epic_key": null,
+  "jira_story_keys": [],
+  "contract_path": null,
+  "contract_hash": null,
+  "pr_number": null,
+  "pr_url": null,
+  "last_review_verdict": null,
+  "agent_runs": [],
+  "decisions": []
+}

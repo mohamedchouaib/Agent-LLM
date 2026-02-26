@@ -1,0 +1,59 @@
+openapi: "3.0.3"
+info:
+  title: "Calculator API"
+  version: "1.0.0"
+  description: "A RESTful API for performing basic arithmetic operations using Python"
+paths:
+  /calculate:
+    post:
+      summary: "Perform an arithmetic operation"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                operation:
+                  type: string
+                  enum: ["add", "subtract", "multiply", "divide"]
+                num1:
+                  type: number
+                num2:
+                  type: number
+      responses:
+        "200":
+          description: "Success"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CalculationResult"
+        "400":
+          description: "Bad Request"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+    get:
+      summary: "List available operations"
+      responses:
+        "200":
+          description: "Success"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+components:
+  schemas:
+    CalculationResult:
+      type: object
+      properties:
+        result:
+          type: number
+        operation:
+          type: string

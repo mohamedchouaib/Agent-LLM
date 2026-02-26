@@ -1,0 +1,8 @@
+{
+  "issue.create": "jira_create_issue",
+  "issue.get": "jira_get_issue",
+  "issue.search": "jira_search",
+  "issue.update": "jira_update_issue",
+  "issue.transition": "jira_transition_issue",
+  "project.get": "jira_get_all_projects"
+}

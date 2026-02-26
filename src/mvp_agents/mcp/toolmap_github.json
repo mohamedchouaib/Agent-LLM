@@ -1,0 +1,13 @@
+{
+  "pr.get": "pull_request_read",
+  "pr.diff": "pull_request_read",
+  "pr.files": "pull_request_read",
+  "pr.comment": "add_issue_comment",
+  "pr.create": "create_pull_request",
+  "pr.review": "pull_request_review_write",
+  "checks.get": "get_commit",
+  "repo.get_default_branch": "list_branches",
+  "repo.create_branch": "create_branch",
+  "repo.create_or_update_file": "create_or_update_file",
+  "repo.get_content": "get_file_contents"
+}
