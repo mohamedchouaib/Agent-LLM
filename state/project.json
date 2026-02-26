@@ -1,12 +1,48 @@
 {
   "project_name": "default",
-  "jira_epic_key": null,
-  "jira_story_keys": [],
-  "contract_path": null,
-  "contract_hash": null,
+  "jira_epic_key": "TA-36",
+  "jira_story_keys": [
+    "TA-37",
+    "TA-38",
+    "TA-39",
+    "TA-40"
+  ],
+  "contract_path": "/app/docs/CONTRACT.yaml",
+  "contract_hash": "a6d037182323daa9",
   "pr_number": null,
   "pr_url": null,
   "last_review_verdict": null,
-  "agent_runs": [],
-  "decisions": []
+  "agent_runs": [
+    {
+      "agent": "pm",
+      "timestamp": "2026-02-26T10:11:52.624472",
+      "success": true,
+      "output_summary": "Generated 4 stories",
+      "error": null
+    },
+    {
+      "agent": "architect",
+      "timestamp": "2026-02-26T10:13:40.430118",
+      "success": true,
+      "output_summary": "Generated CONTRACT.yaml",
+      "error": null
+    },
+    {
+      "agent": "dev_backend",
+      "timestamp": "2026-02-26T10:21:25.857260",
+      "success": true,
+      "output_summary": "Implemented Calculator API endpoints",
+      "error": null
+    },
+    {
+      "agent": "dev_frontend",
+      "timestamp": "2026-02-26T10:24:43.176242",
+      "success": true,
+      "output_summary": "Implemented Streamlit UI to interact with the Calculator API.",
+      "error": null
+    }
+  ],
+  "decisions": [
+    "[2026-02-26T10:13:40.430537] API contract defined in docs/CONTRACT.yaml"
+  ]
 }
